@@ -156,9 +156,8 @@ footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:.78rem}
 <label>Payout ($)<input id="payout" type="number" inputmode="decimal" enterkeyhint="next" min="0" step="0.01" placeholder="20.00"></label>
 <label>Offer miles<input id="miles" type="number" inputmode="decimal" enterkeyhint="next" min="0" step="0.1" placeholder="7.4"></label>
 <label>Offer minutes<input id="mins" type="number" inputmode="numeric" enterkeyhint="next" min="1" step="1" placeholder="39"></label>
-<label>Stops (as shown in Spark)<input id="stops" type="number" inputmode="numeric" enterkeyhint="done" min="1" step="1" placeholder="5"></label>
+<label>Stops (as shown in Spark)<input id="stops" type="number" inputmode="numeric" enterkeyhint="done" min="2" step="1" placeholder="5"></label>
 </div>
-<label class="check"><input id="storeInStops" type="checkbox"> Spark's stop count includes the store</label>
 <details class="sub" id="advanced"><summary><span>Tips, incentives &amp; extra time<span class="dot" id="advDot" hidden></span></span></summary>
 <div class="fields">
 <label>Tip included in payout ($)<input id="tip" type="number" inputmode="decimal" min="0" step="0.01"></label>
@@ -218,7 +217,7 @@ footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:.78rem}
 </main>
 <script>(function(root) {
   "use strict";
-  const DEFAULTS = {mpg:25, fuelPrice:2.58, maintenance:0.1104, depreciation:0.15, useFlat:0, flatRate:0.76, storeInStops:1, reserve:20, grossMileMargin:0.70, netHour:15, tolerance:10};
+  const DEFAULTS = {mpg:25, fuelPrice:2.58, maintenance:0.1104, depreciation:0.15, useFlat:0, flatRate:0.76, reserve:25, grossMileMargin:1.00, netHour:15, tolerance:10};
   const OFFER_DEFAULTS = {payout:"", miles:"", mins:"", stops:"", tip:0, tipRetention:100, incentive:0, extraMiles:0, extraMins:0, pickupWait:0, extraWork:0, tolls:0, strategy:"return", returnMiles:"", returnMins:"", returnWait:0, nearbyMiles:"", nearbyMins:"", nearbyWait:0, compare:false};
   const ITEM_KEYS = ["mpg","fuelPrice","maintenance","depreciation"];
   const isNum = x => x !== "" && x !== null && x !== undefined && Number.isFinite(Number(x)) && Number(x) >= 0;
@@ -250,13 +249,13 @@ footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:.78rem}
     if (Number(s.reserve) > 100) invalid.push("reserve");
     if (Number(s.tolerance) > 100) invalid.push("tolerance");
     if (Number(o.tipRetention) > 100) invalid.push("tipRetention");
-    if (isNum(o.stops) && (!Number.isInteger(Number(o.stops)) || Number(o.stops) < (Number(s.storeInStops) === 1 ? 2 : 1))) invalid.push("stops");
+    if (isNum(o.stops) && (!Number.isInteger(Number(o.stops)) || Number(o.stops) < 2)) invalid.push("stops");
     if (isNum(o.mins) && Number(o.mins) <= 0) invalid.push("mins");
     if (isNum(o.tip) && isNum(o.payout) && Number(o.tip) > Number(o.payout)) invalid.push("tip");
     if (missing.length || invalid.length) return {valid:false, missing, invalid:[...new Set(invalid)]};
 
     const n = k => Number(o[k] || 0), p = k => Number(s[k]);
-    const deliveries = n("stops") - (Number(s.storeInStops) === 1 ? 1 : 0);
+    const deliveries = n("stops") - 1; // Spark counts the store as one of the stops
     const miles = n("miles") + n("extraMiles") + (route ? n(route + "Miles") : 0);
     const min = n("mins") + n("extraMins") + n("pickupWait") + n("extraWork") + (route ? n(route + "Mins") + n(route + "Wait") : 0);
     const hours = min / 60, offer = n("payout"), tip = n("tip");
@@ -301,7 +300,7 @@ const $=id=>document.getElementById(id);
 const readStorage=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const writeStorage=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
 const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj&&k in obj).map(k=>[k,obj[k]]));
-const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat"&&k!=="storeInStops");
+const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat");
 const offerKeys=Object.keys(OFFER_DEFAULTS).filter(k=>k!=="strategy"&&k!=="compare");
 const ROUTE_KEYS=["strategy","compare","returnMiles","returnMins","returnWait","nearbyMiles","nearbyMins","nearbyWait"];
 const ROUTE_NUMS=ROUTE_KEYS.filter(k=>k!=="strategy"&&k!=="compare");
@@ -315,7 +314,7 @@ const one=v=>Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
 const time=v=>{const t=Math.round(v*100)/100;return t<60?one(t)+" min":Math.floor(t/60)+" hr "+one(Math.round((t%60)*100)/100)+" min"};
 const strategyNames={return:"Return to store",nearby:"Nearby store",end:"No more travel"};
 const MISSING_NAMES={payout:"payout",miles:"offer miles",mins:"offer minutes",stops:"stops",returnMiles:"return miles",returnMins:"return minutes",nearbyMiles:"nearby miles",nearbyMins:"nearby minutes"};
-const INVALID_MSG={payout:"Payout must be 0 or more.",miles:"Offer miles must be 0 or more.",mins:"Offer minutes must be above 0.",stops:"Stops must be a whole number (2 or more when Spark counts the store).",tip:"Tip can't be more than the payout.",tipRetention:"Tip retained must be 0 to 100%.",mpg:"MPG must be above 0.",reserve:"Tax reserve must be 0 to 100%.",tolerance:"Tolerance must be 0 to 100%."};
+const INVALID_MSG={payout:"Payout must be 0 or more.",miles:"Offer miles must be 0 or more.",mins:"Offer minutes must be above 0.",stops:"Stops must be a whole number, 2 or more (Spark counts the store as a stop).",tip:"Tip can't be more than the payout.",tipRetention:"Tip retained must be 0 to 100%.",mpg:"MPG must be above 0.",reserve:"Tax reserve must be 0 to 100%.",tolerance:"Tolerance must be 0 to 100%."};
 let lastAnnounce="";const announce=t=>{if(t!==lastAnnounce){lastAnnounce=t;$("srStatus").textContent=t}};
 
 const resultCell=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
@@ -348,7 +347,6 @@ function setSticky(state,text,a,b){const p=$("sbDecision");p.dataset.state=state
 
 function render(){
  showStrategy();showCost();showSettingsInfo();showAdvancedDot();
- $("storeInStops").checked=Number(settings.storeInStops)===1;
  const r=calculate(offer,settings);
  document.querySelectorAll(".invalid").forEach(x=>x.classList.remove("invalid"));
  const summary=$("summary");
@@ -426,7 +424,6 @@ settingKeys.forEach(k=>$(settingId(k)).addEventListener("input",e=>{settings[k]=
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches('input[type=number]')){try{e.target.select()}catch{}}});
 document.querySelectorAll("[data-strategy]").forEach(btn=>btn.onclick=()=>{offer.strategy=btn.dataset.strategy;render()});
 document.querySelectorAll("[data-costmode]").forEach(btn=>btn.onclick=()=>{settings.useFlat=Number(btn.dataset.costmode);render()});
-$("storeInStops").onchange=e=>{settings.storeInStops=e.target.checked?1:0;render()};
 $("compare").onchange=e=>{offer.compare=e.target.checked;render()};
 $("settingsJump").onclick=()=>{const s=$("settings");s.open=true;s.scrollIntoView({behavior:"smooth"})};
 $("clearOffer").onclick=()=>{const keep=pick(offer,ROUTE_KEYS);offer={...OFFER_DEFAULTS,...keep};$("saveStatus").textContent="";applyForms()};
