@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172938"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Offer Analyzer"><title>Delivery Offer Analyzer</title>
+<meta name="description" content="Evaluate delivery earnings, full-cycle mileage, time and vehicle costs before accepting an offer.">
+<style>:root{color-scheme:light;--ink:#183040;--muted:#587080;--line:#dce6e9;--paper:#f3f6f7;--panel:#fff;--navy:#172938;--teal:#117f73;--good:#12643f;--warn:#8b5704;--bad:#a12c36}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:var(--navy);color:#fff;padding:18px 20px}.header-inner{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:13px}.mark{display:grid;place-items:center;background:#1eac91;color:#122f2d;height:44px;width:44px;border-radius:12px;font-size:29px;font-weight:900;flex:none}h1,h2,h3,p{margin:0}h1{font-size:1.22rem;line-height:1.2;letter-spacing:-.02em}.brand p{font-size:.82rem;color:#bacbd2;margin-top:3px}main{max-width:1160px;margin:auto;padding:24px 20px 40px}.summary{border-radius:18px;background:var(--navy);color:#fff;padding:24px;margin-bottom:20px}.summary[data-state=ACCEPT]{background:#144c3d}.summary[data-state=CONSIDER]{background:#5b421d}.summary[data-state=DECLINE]{background:#652e38}.summary-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#c7d9de;font-weight:700}#decision{font-size:2.05rem;line-height:1.2;margin:3px 0 5px;letter-spacing:-.04em}#decisionReason{font-size:.94rem;color:#e0e9ec}.status-icon{height:52px;width:52px;display:grid;place-items:center;flex:none;border-radius:50%;background:#ffffff24;font-size:30px;font-weight:800}.quick-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;border-top:1px solid #ffffff30;padding-top:16px;gap:12px}.quick-metrics span,.result-grid span,.minimum span{display:block;font-size:.85rem}.quick-metrics span{color:#d1e0e3}.quick-metrics strong{display:block;font-size:1.45rem;line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.layout{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:20px;align-items:start}.input-column,.results-column{display:flex;flex-direction:column;gap:16px;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 2px 8px #203b4710}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}h2{font-size:1.16rem;letter-spacing:-.02em}h3{font-size:.96rem;margin-top:18px;margin-bottom:9px}.hint{font-size:.86rem;color:var(--muted);margin:7px 0 12px;line-height:1.4}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields label{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:.86rem;font-weight:650;color:#3b5564;line-height:1.25}.fields input{appearance:none;width:100%;min-height:45px;border:1px solid #c8d7dd;background:#fbfcfd;color:var(--ink);font:600 1.05rem system-ui;border-radius:8px;padding:9px 10px;font-variant-numeric:tabular-nums}.fields input:focus{outline:2px solid #157e72;outline-offset:1px;background:white}.fields input::placeholder{color:#a5b6bf;font-weight:400}details{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}summary{cursor:pointer;font-weight:700;font-size:.92rem;margin-bottom:10px}button{font:inherit;cursor:pointer;border:0;min-height:40px;border-radius:9px;font-weight:650;touch-action:manipulation}button:focus-visible{outline:3px solid #39b6a6;outline-offset:2px}.quiet{background:transparent;color:var(--teal);padding:6px 8px;font-size:.84rem}.header-settings{color:#d5ede7;border:1px solid #6f888e;padding-inline:14px}.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#ebf1f2;padding:5px;border-radius:12px}.segmented button{background:transparent;color:#506976;padding:8px 4px;font-size:.82rem;line-height:1.2}.segmented.two{grid-template-columns:repeat(2,1fr)}.segmented button.active{background:#fff;color:#126b63;box-shadow:0 1px 5px #19394218}.check{display:flex;align-items:center;gap:7px;margin-top:15px;font-size:.88rem;color:#456171;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--teal)}.chip{background:#edf4f4;padding:4px 9px;border-radius:100px;color:#426670;font-size:.77rem;white-space:nowrap}.empty{background:#f4f7f7;border:1px dashed #cbd9dd;border-radius:10px;padding:16px;color:var(--muted);font-size:.93rem;margin-top:13px}.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.result-grid>div{border:1px solid var(--line);padding:12px;border-radius:10px;min-width:0}.result-grid span,.minimum span{color:var(--muted);font-size:.83rem}.result-grid strong,.minimum strong{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.4}.minimum{display:grid;grid-template-columns:1fr 1fr;gap:10px}.minimum>div{background:#edf6f3;border-radius:10px;padding:12px}.minimum>div+div{background:#f2f5f6}.minimum small{display:block;color:#4b6772;font-size:.8rem;line-height:1.3}.data-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}.data-row .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.data-row small{display:block;font-size:.77rem;color:var(--muted)}.positive{color:var(--good)}.negative{color:var(--bad)}.primary{width:100%;background:var(--teal);color:#fff;padding:12px;margin-top:15px}.secondary{padding:10px;background:#e5edee;color:#33545c;flex:1;font-size:.85rem}.examples{display:flex;gap:8px}.comparison-table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed;font-size:.86rem}.comparison-table th,.comparison-table td{padding:8px 5px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;word-wrap:break-word}.comparison-table th:first-child,.comparison-table td:first-child{text-align:left;width:37%;color:var(--muted)}.comparison-table th{color:#345563;font-size:.8rem}.tag{font-size:.72rem;font-weight:800}.tag.ACCEPT{color:var(--good)}.tag.CONSIDER{color:var(--warn)}.tag.DECLINE{color:var(--bad)}.history-row{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.history-row strong{font-size:1.04rem}.history-row p{font-size:.85rem;color:var(--muted)}footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:.8rem}.invalid{border-color:var(--bad)!important} [hidden]{display:none!important}
+@media(max-width:760px){header{padding:14px 12px}.brand p{font-size:.74rem}.mark{width:38px;height:38px;font-size:24px}main{padding:14px 12px 30px}.summary{padding:17px;border-radius:14px;margin-bottom:14px}.quick-metrics{grid-template-columns:repeat(2,1fr);gap:14px;margin-top:12px;padding-top:12px}.quick-metrics strong{font-size:1.35rem}#decision{font-size:1.65rem}.layout{grid-template-columns:1fr;gap:14px}.panel{padding:15px}.input-column,.results-column{gap:14px}.fields input{min-height:48px}.segmented button{min-height:43px}h1{font-size:1rem}.header-settings{min-height:40px;font-size:.8rem}.status-icon{height:44px;width:44px;font-size:26px}}
+@media(max-width:345px){.header-settings{padding:5px}.brand{gap:7px}.fields{gap:8px}.panel{padding:12px}}
+
+@media(max-width:760px){.layout{display:flex;flex-direction:column}.input-column,.results-column{display:contents}.layout .panel,.layout .examples{width:100%}.offer-panel{order:1}.route-panel{order:2}.results-panel{order:3}#comparison{order:4}#settings{order:5}.examples{order:6}.history-panel{order:7}}
+</style>
+</head><body>
+<header><div class="header-inner"><div class="brand"><span class="mark" aria-hidden="true">↗</span><div><h1>Delivery Offer Analyzer</h1><p>Manual delivery profitability calculator</p></div></div><button class="quiet header-settings" id="settingsJump" type="button">Settings</button></div></header>
+<main>
+<section class="summary" id="summary" aria-live="polite"><div class="summary-top"><div><span class="eyebrow">Offer decision</span><h2 id="decision">Enter an offer</h2><p id="decisionReason">Enter pay, time, miles and your next destination.</p></div><span id="statusIcon" class="status-icon" aria-hidden="true">—</span></div>
+<div class="quick-metrics"><div><span>Gross / hour</span><strong id="grossHour">—</strong></div><div><span>Gross / mile</span><strong id="grossMile">—</strong></div><div><span>Net / hour</span><strong id="netHour">—</strong></div><div><span>Net / mile</span><strong id="netMile">—</strong></div></div></section>
+<div class="layout">
+<div class="input-column">
+<section class="panel offer-panel"><div class="section-head"><h2>Offer details</h2><button class="quiet" id="clearOffer" type="button">Clear offer</button></div><p class="hint">Enter the figures displayed in Spark. Add only time or mileage that Spark does not already include.</p>
+<div class="fields"><label>Payout ($)<input id="payout" type="number" inputmode="decimal" min="0" step="0.01" placeholder="20.00"></label><label>Offer miles<input id="miles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="7.4"></label><label>Offer minutes<input id="mins" type="number" inputmode="numeric" min="1" step="1" placeholder="39"></label><label>Stops<input id="stops" type="number" inputmode="numeric" min="1" step="1" placeholder="5"></label></div>
+<details><summary>Tips, incentive and extra trip time</summary><div class="fields"><label>Tip included in payout ($)<input id="tip" type="number" inputmode="decimal" min="0" step="0.01"></label><label>Expected tip retained (%)<input id="tipRetention" type="number" min="0" max="100" step="1"></label><label>Additional earned incentive ($)<input id="incentive" type="number" min="0" step="0.01"></label><label>Extra pickup miles<input id="extraMiles" type="number" min="0" step="0.1"></label><label>Extra drive to pickup (min)<input id="extraMins" type="number" min="0" step="1"></label><label>Extra pickup wait (min)<input id="pickupWait" type="number" min="0" step="1"></label><label>Extra shopping / delivery (min)<input id="extraWork" type="number" min="0" step="1"></label><label>Tolls / parking / other trip cost ($)<input id="tolls" type="number" min="0" step="0.01"></label></div><p class="hint">Tip retention discounts only the tip already included in the offer. Count incentives only if this job adds to earnings.</p></details></section>
+<section class="panel route-panel"><div class="section-head"><h2>After the last stop</h2><button class="quiet" id="clearRoute" type="button">Clear route</button></div><p class="hint">Include the unpaid travel needed to reach your next pickup area. Do not assume a new offer is guaranteed. These numbers are kept when you clear an offer, so reuse them for offers from the same store.</p>
+<div class="segmented" role="group" aria-label="Trip strategy"><button type="button" data-strategy="return">Return to store</button><button type="button" data-strategy="nearby">Nearby store</button><button type="button" data-strategy="end">No more travel</button></div>
+<div id="returnFields"><h3>Return to original store</h3><div class="fields"><label>Return miles<input id="returnMiles" type="number" min="0" step="0.1" placeholder="4"></label><label>Return minutes<input id="returnMins" type="number" min="0" step="1" placeholder="7"></label><label>Expected wait for next offer (min)<input id="returnWait" type="number" min="0" step="1"></label></div></div>
+<div id="nearbyFields"><h3>Reposition to nearby store</h3><div class="fields"><label>Nearby store miles<input id="nearbyMiles" type="number" min="0" step="0.1" placeholder="0"></label><label>Nearby store minutes<input id="nearbyMins" type="number" min="0" step="1" placeholder="0"></label><label>Expected wait for next offer (min)<input id="nearbyWait" type="number" min="0" step="1"></label></div></div>
+<p class="hint" id="endHint" hidden>Use this only when no additional driving is attributable to the offer, such as ending at your intended destination.</p>
+<label class="check"><input id="compare" type="checkbox"> Compare return and nearby store strategies</label></section>
+<section class="panel" id="settings"><div class="section-head"><h2>Vehicle &amp; targets</h2><button id="resetSettings" class="quiet" type="button">Reset defaults</button></div><p class="hint">Starting values are illustrative, not verified costs or universal acceptance targets. Set your own once; they are saved on this device.</p>
+<details open><summary>Vehicle expenses</summary>
+<div class="segmented two" role="group" aria-label="Vehicle cost method"><button type="button" data-costmode="0">Itemized costs</button><button type="button" data-costmode="1">One per-mile rate</button></div>
+<div class="fields" id="itemFields" style="margin-top:12px"><label>Fuel economy (MPG)<input id="mpg" type="number" min="0.1" step="0.1"></label><label>Fuel price ($/gal)<input id="fuelPrice" type="number" min="0" step="0.01"></label><label>Maintenance &amp; tires ($/mi)<input id="maintenance" type="number" min="0" step="0.01"></label><label>Depreciation ($/mi)<input id="depreciation" type="number" min="0" step="0.01"></label><label>Other vehicle cost ($/mi)<input id="otherMile" type="number" min="0" step="0.01"></label></div>
+<div id="flatFields" style="margin-top:12px"><div class="fields"><label>Vehicle cost per mile ($/mi)<input id="flatRate" type="number" inputmode="decimal" min="0" step="0.005"></label></div><p class="hint">Starts at $0.76, the IRS business standard mileage rate effective July 1, 2026. It is meant to cover fuel, maintenance, depreciation, insurance and similar costs, so do not count them again. The IRS usually changes the rate each January; update it here. Your net targets were set for itemized costs, so review them after switching.</p></div>
+<div class="fields" style="margin-top:12px"><label>Optional tax reserve (%)<input id="reserve" type="number" min="0" max="100" step="1"></label></div><p class="hint">The reserve is a planning estimate of money to set aside from positive profit, not a calculation of taxes owed. Avoid double counting vehicle costs.</p></details>
+<details open><summary>Acceptance thresholds</summary><div class="fields"><label>Gross hourly target ($)<input id="grossHourTarget" type="number" min="0" step="0.01"></label><label>Gross per-mile target ($)<input id="grossMileTarget" type="number" min="0" step="0.01"></label><label>Net hourly target ($)<input id="netHourTarget" type="number" min="0" step="0.01"></label><label>Net per-mile target ($)<input id="netMileTarget" type="number" min="0" step="0.01"></label><label>Consider tolerance (%)<input id="tolerance" type="number" min="0" max="100" step="1"></label></div><p class="hint">Accept if every enabled target is met and profit is nonnegative. Consider if none misses by more than your tolerance. Otherwise decline. Set a target to 0 to disable it. Net targets are before the optional tax reserve.</p></details></section>
+<div class="examples"><button type="button" class="secondary" id="example1">Load $33.33 example</button><button type="button" class="secondary" id="example2">Load $20 example</button></div>
+</div>
+<div class="results-column">
+<section class="panel results-panel"><div class="section-head"><h2>Full-trip breakdown</h2><span class="chip" id="selectedStrategy">Return</span></div><div id="incomplete" class="empty">Complete the offer and selected travel strategy to calculate results. Enter 0 if no extra travel is needed.</div><div id="results" hidden><div class="result-grid" id="keyResults"></div><h3>Minimum payout</h3><div class="minimum"><div><span>To hit all targets</span><strong id="minimumPayout">—</strong><small id="payoutGap">—</small></div><div><span>Break-even payout</span><strong id="breakEven">—</strong><small>Before tax reserve</small></div></div><h3>Acceptance criteria</h3><div id="targetRows"></div><h3>Trip economics</h3><div id="costRows"></div><p class="hint">Net = adjusted payout minus estimated vehicle and trip expenses. No future offer earnings are counted.</p><button id="saveOffer" class="primary" type="button">Save this offer</button><p id="saveStatus" class="hint" role="status"></p></div></section>
+<section class="panel" id="comparison"><h2>Strategy comparison</h2><p class="hint">Same offer, different travel after the last stop.</p><div id="compareBody" class="empty">Enter return and nearby store time/miles to compare.</div></section>
+<section class="panel history-panel"><div class="section-head"><h2>Saved offers</h2><button class="quiet" id="clearHistory" type="button">Clear history</button></div><p class="hint">Compare prior offers. Stored only on this device. Load restores the offer inputs and re-evaluates them with your current settings, so the decision may differ from the badge shown here.</p><div id="history"></div></section>
+</div></div>
+<footer>Independent calculator. No Spark account access, data collection from Spark, automatic acceptance or live routing. Set estimated times and distances yourself. Use only while parked.</footer>
+</main>
+<script>(function(root) {
+  "use strict";
+  const DEFAULTS = {mpg:25, fuelPrice:3.00, maintenance:0.10, depreciation:0.15, otherMile:0.00, useFlat:0, flatRate:0.76, reserve:20, grossHour:25, grossMile:1.25, netHour:18, netMile:0.75, tolerance:10};
+  const OFFER_DEFAULTS = {payout:"", miles:"", mins:"", stops:"", tip:0, tipRetention:100, incentive:0, extraMiles:0, extraMins:0, pickupWait:0, extraWork:0, tolls:0, strategy:"return", returnMiles:"", returnMins:"", returnWait:0, nearbyMiles:"", nearbyMins:"", nearbyWait:0, compare:false};
+  const isNum = x => x !== "" && x !== null && x !== undefined && Number.isFinite(Number(x)) && Number(x)>=0;
+  function calculate(o, settings, strategy=o.strategy) {
+    const s={...DEFAULTS,...settings};
+    const missing=[], invalid=[];
+    const required= ["payout","miles","mins","stops"];
+    const route = strategy==="return"?"return":strategy==="nearby"?"nearby":null;
+    if(route) required.push(route+"Miles",route+"Mins");
+    for(const key of required) if(!isNum(o[key])) missing.push(key);
+    const optional=["tip","tipRetention","incentive","extraMiles","extraMins","pickupWait","extraWork","tolls",...(route?[route+"Wait"]:[])];
+    for(const key of optional) if(o[key]!==""&&o[key]!==undefined&&!isNum(o[key])) invalid.push(key);
+    const flat=Number(s.useFlat)===1;
+    const itemKeys=["mpg","fuelPrice","maintenance","depreciation","otherMile"];
+    for(const key of Object.keys(DEFAULTS)){ if(flat?itemKeys.includes(key):key==="flatRate") continue; if(!isNum(s[key])) invalid.push(key); }
+    if(!flat&&Number(s.mpg)<=0) invalid.push("mpg");
+    if(Number(s.reserve)>100) invalid.push("reserve");
+    if(Number(s.tolerance)>100) invalid.push("tolerance");
+    if(Number(o.tipRetention)>100) invalid.push("tipRetention");
+    if(isNum(o.stops)&&(!Number.isInteger(Number(o.stops))||Number(o.stops)<1)) invalid.push("stops");
+    if(isNum(o.mins)&&Number(o.mins)<=0) invalid.push("mins");
+    if(isNum(o.tip)&&isNum(o.payout)&&Number(o.tip)>Number(o.payout)) invalid.push("tip");
+    if(missing.length||invalid.length) return {valid:false,missing,invalid};
+    const n=k=>Number(o[k]||0), p=k=>Number(s[k]);
+    const miles=n("miles")+n("extraMiles")+(route?n(route+"Miles"):0);
+    const min=n("mins")+n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0);
+    const hours=min/60, offer=n("payout"), tip=n("tip");
+    const retained=o.tipRetention===""||o.tipRetention===undefined?100:n("tipRetention");
+    const tipLoss=tip*(1-retained/100);
+    const gross=offer-tipLoss+n("incentive");
+    const fuel=flat?0:miles*p("fuelPrice")/p("mpg");
+    const maintenance=flat?0:miles*p("maintenance"), depreciation=flat?0:miles*p("depreciation"), other=flat?0:miles*p("otherMile");
+    const flatCost=flat?miles*p("flatRate"):0;
+    const direct=n("tolls"), cost=fuel+maintenance+depreciation+other+flatCost+direct;
+    const net=gross-cost, reserve=Math.max(net,0)*p("reserve")/100, takeHome=net-reserve;
+    const grossHour=gross/hours, netHour=net/hours, grossMile=miles>0?gross/miles:null, netMile=miles>0?net/miles:null;
+    const targetTests=[
+      {key:"grossHour",label:"Gross hourly",actual:grossHour,target:p("grossHour")},
+      {key:"grossMile",label:"Gross per mile",actual:grossMile,target:p("grossMile")},
+      {key:"netHour",label:"Net hourly",actual:netHour,target:p("netHour")},
+      {key:"netMile",label:"Net per mile",actual:netMile,target:p("netMile")}
+    ].filter(x=>x.target>0&&x.actual!==null);
+    const misses=targetTests.filter(x=>x.actual+1e-8<x.target);
+    const severe=misses.filter(x=>x.actual+1e-8<x.target*(1-p("tolerance")/100));
+    const needGross=Math.max(cost,p("grossHour")*hours,p("grossMile")*miles,cost+p("netHour")*hours,cost+p("netMile")*miles);
+    const neededExact=Math.max(0,needGross+tipLoss-n("incentive"));
+    const minimumPayout=Math.max(tip,Math.ceil((neededExact-1e-8)*100)/100);
+    const decision=net<0||severe.length?"DECLINE":misses.length?"CONSIDER":"ACCEPT";
+    return {valid:true,strategy,decision,useFlat:flat,flatCost,miles,min,hours,offer,gross,tipLoss,bonus:n("incentive"),fuel,maintenance,depreciation,other,direct,cost,net,reserve,takeHome,grossHour,grossMile,netHour,netMile,takeHomeHour:takeHome/hours,takeHomeMile:miles>0?takeHome/miles:null,grossStop:gross/n("stops"),netStop:net/n("stops"),costMile:miles>0?cost/miles:null,minimumPayout,breakEvenPayout:Math.max(tip,Math.ceil((cost+tipLoss-n("incentive")-1e-8)*100)/100,0),payoutGap:Math.max(0,minimumPayout-offer),targetTests,misses,routeMiles:route?n(route+"Miles"):0,routeMins:route?n(route+"Mins"):0,unpaidMiles:n("extraMiles")+(route?n(route+"Miles"):0),extraTime:n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0)};
+  }
+  const api={DEFAULTS,OFFER_DEFAULTS,calculate};
+  if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.OfferEngine=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
+</script><script>"use strict";
+const {DEFAULTS,OFFER_DEFAULTS,calculate}=OfferEngine;
+const $=id=>document.getElementById(id);
+const readStorage=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const writeStorage=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+let offer={...OFFER_DEFAULTS,...readStorage("doa.current",{})}, settings={...DEFAULTS,...readStorage("doa.settings",{})}, history=readStorage("doa.history",[]);
+if(!Array.isArray(history))history=[];
+const settingId=k=>["grossHour","grossMile","netHour","netMile"].includes(k)?k+"Target":k;
+const offerKeys=Object.keys(OFFER_DEFAULTS).filter(k=>k!=="strategy"&&k!=="compare");
+const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat");
+const ROUTE_KEYS=["strategy","compare","returnMiles","returnMins","returnWait","nearbyMiles","nearbyMins","nearbyWait"];
+const ROUTE_NUMS=ROUTE_KEYS.filter(k=>k!=="strategy"&&k!=="compare");
+const currency=v=>v===null||!Number.isFinite(v)?"—":v.toLocaleString("en-US",{style:"currency",currency:"USD"});
+const one=v=>Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const time=v=>{const t=Math.round(v*100)/100;return t<60?one(t)+" min":Math.floor(t/60)+" hr "+one(Math.round((t%60)*100)/100)+" min"};
+const strategyNames={return:"Return to store",nearby:"Nearby store",end:"No more travel"};
+function applyForms(){offerKeys.forEach(k=>$(k).value=offer[k]);settingKeys.forEach(k=>$(settingId(k)).value=settings[k]);$("compare").checked=!!offer.compare;render();}
+function showCost(){const flat=Number(settings.useFlat)===1;document.querySelectorAll("[data-costmode]").forEach(el=>{const a=(el.dataset.costmode==="1")===flat;el.classList.toggle("active",a);el.setAttribute("aria-pressed",String(a))});$("itemFields").hidden=flat;$("flatFields").hidden=!flat;}
+function showStrategy(){document.querySelectorAll("[data-strategy]").forEach(el=>{let active=el.dataset.strategy===offer.strategy;el.classList.toggle("active",active);el.setAttribute("aria-pressed",String(active))});$("returnFields").hidden=offer.strategy!=="return"&&!offer.compare;$("nearbyFields").hidden=offer.strategy!=="nearby"&&!offer.compare;$("endHint").hidden=offer.strategy!=="end";$("selectedStrategy").textContent=strategyNames[offer.strategy];$("comparison").hidden=!offer.compare;}
+const resultCell=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
+const row=(label,val,sub="",style="")=>'<div class="data-row"><div>'+label+(sub?'<small>'+sub+'</small>':'')+'</div><div class="val '+style+'">'+val+'</div></div>';
+function render() {
+ showStrategy();showCost();
+ const r=calculate(offer,settings);
+ document.querySelectorAll(".invalid").forEach(x=>x.classList.remove("invalid"));
+ const summary=$("summary");
+ if(!r.valid){
+   summary.dataset.state="";$("decision").textContent=r.invalid.length?"Check input":"Enter an offer";
+   $("decisionReason").textContent=r.invalid.length?"Check highlighted values. Amounts must be nonnegative, MPG and time positive, stops a positive whole number, percentages up to 100 and tip no more than payout.":"Enter pay, time, miles and travel details.";
+   $("statusIcon").textContent="—";["grossHour","grossMile","netHour","netMile"].forEach(k=>$(k).textContent="—");
+   $("results").hidden=true;$("incomplete").hidden=false;
+   r.invalid.forEach(k=>{const el=$(settingId(k))||$(k);if(el)el.classList.add("invalid")});
+ }else{
+   summary.dataset.state=r.decision;$("decision").textContent=r.decision;$("statusIcon").textContent={ACCEPT:"✓",CONSIDER:"!",DECLINE:"×"}[r.decision];
+   $("decisionReason").textContent=r.net<0?"Estimated loss after vehicle and trip expenses.":r.misses.length? "Below target: "+r.misses.map(x=>x.label.toLowerCase()).join(", ")+".":"All enabled profitability targets met.";
+   ["grossHour","grossMile","netHour","netMile"].forEach(k=>$(k).textContent=currency(r[k]));$("results").hidden=false;$("incomplete").hidden=true;
+   $("keyResults").innerHTML=[["Total distance",one(r.miles)+" mi"],["Full-cycle time",time(r.min)],["Adjusted payout",currency(r.gross)],["Net profit (pre-tax)",currency(r.net)],["After tax reserve",currency(r.takeHome)],["After reserve / hour",currency(r.takeHomeHour)],["After reserve / mile",currency(r.takeHomeMile)],["Net profit / stop",currency(r.netStop)]].map(a=>resultCell(...a)).join("");
+   $("minimumPayout").textContent=currency(r.minimumPayout);$("breakEven").textContent=currency(r.breakEvenPayout);$("payoutGap").textContent=r.payoutGap>0?currency(r.payoutGap)+" more needed":"Target payout reached";
+   $("targetRows").innerHTML=r.targetTests.length?r.targetTests.map(t=>row(t.label,currency(t.actual), "Target "+currency(t.target),t.actual+1e-8>=t.target?"positive":"negative")).join(""): '<p class="hint">No applicable targets are enabled.</p>';
+   $("costRows").innerHTML=[
+      row("Displayed payout",currency(r.offer)),row("Potential tip reduction",r.tipLoss>0?"−"+currency(r.tipLoss):currency(0)),row("Additional incentive",currency(r.bonus)),row("Gross earnings / stop",currency(r.grossStop)),row("Unpaid repositioning / pickup distance",one(r.unpaidMiles)+" mi"),row("Additional time",time(r.extraTime)),...(r.useFlat?[row("Vehicle cost (flat per-mile rate)",currency(r.flatCost),currency(settings.flatRate)+" per mile")]:[row("Fuel",currency(r.fuel)),row("Maintenance & tires",currency(r.maintenance)),row("Depreciation",currency(r.depreciation)),row("Other per-mile vehicle cost",currency(r.other))]),row("Tolls / parking / trip costs",currency(r.direct)),row("Total expenses",currency(r.cost)),row("Total expense / mile",currency(r.costMile)),row("Estimated tax reserve",currency(r.reserve))
+   ].join("");
+ }
+ renderCompare();renderHistory();
+ writeStorage("doa.current",offer);writeStorage("doa.settings",settings);
+}
+function renderCompare(){
+ if(!offer.compare)return;
+ const a=calculate(offer,settings,"return"),b=calculate(offer,settings,"nearby");
+ if(!a.valid||!b.valid){$("compareBody").className="empty";$("compareBody").textContent="Enter both travel scenarios, including 0 miles and 0 minutes where appropriate.";return;}
+ $("compareBody").className="";
+ const metrics=[["Decision","decision",v=>'<span class="tag '+v+'">'+v+'</span>'],["Total miles","miles",v=>one(v)+" mi"],["Full-cycle time","min",time],["Gross / hour","grossHour",currency],["Gross / mile","grossMile",currency],["Net / hour","netHour",currency],["Net / mile","netMile",currency],["Net profit","net",currency],["Minimum payout","minimumPayout",currency]];
+ $("compareBody").innerHTML='<table class="comparison-table"><thead><tr><th>Metric</th><th>Return</th><th>Nearby</th></tr></thead><tbody>'+metrics.map(([label,k,fmt])=>'<tr><td>'+label+'</td><td>'+fmt(a[k])+'</td><td>'+fmt(b[k])+'</td></tr>').join("")+'</tbody></table>';
+}
+function renderHistory(){
+ const el=$("history");el.replaceChildren();
+ if(!history.length){const p=document.createElement("p");p.className="empty";p.textContent="No offers saved.";el.append(p);return;}
+ history.forEach((item,index)=>{
+  const rr=item.result;if(!rr||!rr.valid)return;
+  const div=document.createElement("div");div.className="history-row";
+  const lhs=document.createElement("div"),main=document.createElement("strong"),sub=document.createElement("p"),badge=document.createElement("span");
+  main.textContent=currency(rr.offer)+" · "+currency(rr.netHour)+"/hr net";sub.textContent=one(rr.miles)+" mi · "+time(rr.min)+" · "+strategyNames[rr.strategy];badge.className="tag "+rr.decision;badge.textContent=rr.decision;
+  lhs.append(main,sub,badge);const btn=document.createElement("button");btn.className="quiet";btn.textContent="Load";btn.type="button";btn.onclick=()=>{offer={...OFFER_DEFAULTS,...item.offer};applyForms();window.scrollTo({top:0,behavior:"smooth"})};const del=document.createElement("button");del.className="quiet";del.textContent="Delete";del.type="button";del.setAttribute("aria-label","Delete saved offer");del.onclick=()=>{history.splice(index,1);writeStorage("doa.history",history);renderHistory()};const actions=document.createElement("div");actions.style.display="flex";actions.append(btn,del);div.append(lhs,actions);el.append(div);
+ });
+}
+offerKeys.forEach(k=>$(k).addEventListener("input",e=>{offer[k]=e.target.value;render()}));
+settingKeys.forEach(k=>$(settingId(k)).addEventListener("input",e=>{settings[k]=e.target.value;render()}));
+document.querySelectorAll("[data-strategy]").forEach(btn=>btn.onclick=()=>{offer.strategy=btn.dataset.strategy;render()});
+document.querySelectorAll("[data-costmode]").forEach(btn=>btn.onclick=()=>{settings.useFlat=Number(btn.dataset.costmode);render()});
+$("compare").onchange=e=>{offer.compare=e.target.checked;render()};
+$("settingsJump").onclick=()=>$("settings").scrollIntoView({behavior:"smooth"});
+$("clearOffer").onclick=()=>{const keep={};ROUTE_KEYS.forEach(k=>keep[k]=offer[k]);offer={...OFFER_DEFAULTS,...keep};$("saveStatus").textContent="";applyForms()};
+$("clearRoute").onclick=()=>{ROUTE_NUMS.forEach(k=>offer[k]=OFFER_DEFAULTS[k]);applyForms()};
+$("resetSettings").onclick=()=>{if(confirm("Reset vehicle costs and targets to the illustrative defaults?")){settings={...DEFAULTS};applyForms()}};
+$("example1").onclick=()=>{offer={...OFFER_DEFAULTS,payout:33.33,miles:37,mins:69,stops:4,returnMiles:25,returnMins:30,compare:true,nearbyMiles:0,nearbyMins:0,strategy:"return"};applyForms();window.scrollTo({top:0,behavior:"smooth"})};
+$("example2").onclick=()=>{offer={...OFFER_DEFAULTS,payout:20,miles:7.4,mins:39,stops:5,returnMiles:4,returnMins:7,strategy:"return"};applyForms();window.scrollTo({top:0,behavior:"smooth"})};
+$("saveOffer").onclick=()=>{const r=calculate(offer,settings);if(!r.valid)return;history.unshift({offer:{...offer},settings:{...settings},result:r});history=history.slice(0,50);$("saveStatus").textContent=writeStorage("doa.history",history)?"Saved.":"Saved for this session only (device storage unavailable).";renderHistory()};
+$("clearHistory").onclick=()=>{if(history.length&&confirm("Clear all saved offers on this device?")){history=[];writeStorage("doa.history",history);renderHistory()}};
+applyForms();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+
+</script></body></html>
