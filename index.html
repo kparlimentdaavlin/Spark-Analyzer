@@ -6,8 +6,8 @@
 <meta name="description" content="Evaluate delivery pay, full-cycle miles, time and vehicle costs before accepting an offer.">
 <script>(function(){var m="auto";try{m=localStorage.getItem("doa.theme")||"auto"}catch(e){}var d=m==="dark"||(m==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
 <style>
-:root{--bg:#eef3f5;--surface:#fff;--surface2:#f3f7f8;--ink:#13283a;--muted:#587181;--line:#dde7eb;--field:#f8fafb;--field-line:#c6d6dc;--accent:#0d8576;--accent-soft:#e1f3f0;--on-accent:#fff;--seg-active:#fff;--good:#12683f;--bad:#b0303b;--warn:#8a5a06;--shadow:0 1px 2px #1024330d,0 8px 24px #10243312;--r:20px;color-scheme:light}
-:root[data-theme=dark]{--bg:#0a141b;--surface:#121e27;--surface2:#182732;--ink:#e6eff2;--muted:#9bb2bc;--line:#243642;--field:#0d1920;--field-line:#33495a;--accent:#3dd1b5;--accent-soft:#143a37;--on-accent:#06231f;--seg-active:#26404f;--good:#52d393;--bad:#ff8790;--warn:#e8b64d;--shadow:none;color-scheme:dark}
+:root{--bg:#eef3f5;--surface:#fff;--surface2:#f3f7f8;--ink:#13283a;--muted:#587181;--line:#dde7eb;--field:#f8fafb;--field-line:#c6d6dc;--accent:#0d8576;--accent-soft:#e1f3f0;--on-accent:#fff;--seg-active:#fff;--good:#12683f;--bad:#b0303b;--on-bad:#fff;--warn:#8a5a06;--shadow:0 1px 2px #1024330d,0 8px 24px #10243312;--r:20px;color-scheme:light}
+:root[data-theme=dark]{--bg:#0a141b;--surface:#121e27;--surface2:#182732;--ink:#e6eff2;--muted:#9bb2bc;--line:#243642;--field:#0d1920;--field-line:#33495a;--accent:#3dd1b5;--accent-soft:#143a37;--on-accent:#06231f;--seg-active:#26404f;--good:#52d393;--bad:#ff8790;--on-bad:#2b0a0e;--warn:#e8b64d;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
@@ -83,6 +83,17 @@ details.panel>summary .sub-line{display:block;font-weight:500;font-size:.8rem;co
 .segmented.two{grid-template-columns:repeat(2,1fr)}
 .segmented button{color:var(--muted);padding:8px 4px;font-size:.82rem;line-height:1.2;min-height:42px}
 .segmented button.active{background:var(--seg-active);color:var(--accent);box-shadow:0 1px 4px #10243320}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.preset-wrap{display:inline-flex;align-items:stretch;max-width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.preset-wrap.active{background:var(--accent-soft);border-color:var(--accent)}
+.preset-main{padding:6px 6px 6px 14px;min-height:40px;border-radius:0;font-size:.82rem;font-weight:600;color:var(--ink);text-align:left;min-width:0}
+.preset-wrap.active .preset-main{color:var(--accent)}
+.preset-x{padding:0 14px 0 8px;min-height:40px;border-radius:0;color:var(--muted);font-size:1.25rem;line-height:1}
+.preset-x:hover{color:var(--bad)}
+.preset-form{display:flex;gap:8px;margin-top:12px}
+.preset-form input{flex:1;min-width:0;min-height:44px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);border-radius:12px;padding:8px 12px;font:600 1rem system-ui,sans-serif}
+.preset-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#presetSaveReturn:not(:empty),#presetSaveNearby:not(:empty){margin-top:12px}
 .chip{background:var(--surface2);padding:4px 10px;border-radius:999px;color:var(--muted);font-size:.77rem;white-space:nowrap}
 .empty{background:var(--surface2);border:1px dashed var(--field-line);border-radius:14px;padding:16px;color:var(--muted);font-size:.92rem;margin-top:12px}
 .example-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:.84rem}
@@ -110,6 +121,11 @@ details.panel>summary .sub-line{display:block;font-weight:500;font-size:.8rem;co
 .history-actions{display:flex;flex:none}
 footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:.78rem}
 
+.modal-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#0a141b99}
+.modal{width:100%;max-width:340px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 40px #00000055}
+.modal p{font-size:1rem;font-weight:600;margin-bottom:16px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+.dangerbtn{background:var(--bad);color:var(--on-bad);padding:0 18px;min-height:44px;border-radius:12px;font-weight:700}
 .stickybar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));background:#14293aee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:.9rem;font-weight:650;transform:translateY(-110%);transition:transform .2s}
 .stickybar.show{transform:none}
 .stickybar .pill{padding:3px 11px;border-radius:999px;background:#ffffff30;font-weight:800;font-size:.78rem;letter-spacing:.03em}
@@ -174,8 +190,8 @@ footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:.78rem}
 <section class="panel route-panel"><div class="section-head"><h2>After the last stop</h2><button class="quiet" id="clearRoute" type="button">Clear route</button></div>
 <p class="hint">Unpaid travel to your next pickup area. Kept when you clear an offer.</p>
 <div class="segmented" role="group" aria-label="Trip strategy"><button type="button" data-strategy="return">Return to store</button><button type="button" data-strategy="nearby">Nearby store</button><button type="button" data-strategy="end">No more travel</button></div>
-<div id="returnFields"><h3>Return to original store</h3><div class="fields"><label>Return miles<input id="returnMiles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="4"></label><label>Return minutes<input id="returnMins" type="number" inputmode="numeric" min="0" step="1" placeholder="7"></label><label>Wait for next offer (min)<input id="returnWait" type="number" inputmode="numeric" min="0" step="1"></label></div></div>
-<div id="nearbyFields"><h3>Reposition to nearby store</h3><div class="fields"><label>Nearby store miles<input id="nearbyMiles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"></label><label>Nearby store minutes<input id="nearbyMins" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label>Wait for next offer (min)<input id="nearbyWait" type="number" inputmode="numeric" min="0" step="1"></label></div></div>
+<div id="returnFields"><h3>Return to original store</h3><div class="presets" id="presetsReturn" hidden></div><div class="fields"><label>Return miles<input id="returnMiles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="4"></label><label>Return minutes<input id="returnMins" type="number" inputmode="numeric" min="0" step="1" placeholder="7"></label><label>Wait for next offer (min)<input id="returnWait" type="number" inputmode="numeric" min="0" step="1"></label></div><div id="presetSaveReturn"></div></div>
+<div id="nearbyFields"><h3>Reposition to nearby store</h3><div class="presets" id="presetsNearby" hidden></div><div class="fields"><label>Nearby store miles<input id="nearbyMiles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"></label><label>Nearby store minutes<input id="nearbyMins" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label>Wait for next offer (min)<input id="nearbyWait" type="number" inputmode="numeric" min="0" step="1"></label></div><div id="presetSaveNearby"></div></div>
 <p class="hint" id="endHint" hidden>Use this only when no extra driving comes from this offer, such as ending at your destination.</p>
 <label class="check"><input id="compare" type="checkbox"> Compare return and nearby store</label></section>
 
@@ -308,6 +324,7 @@ const settingId=k=>k==="netHour"?"netHourTarget":k;
 let offer={...OFFER_DEFAULTS,...readStorage("doa.current",{})};
 let settings={...DEFAULTS,...pick(readStorage("doa.settings",{}),Object.keys(DEFAULTS))};
 let saved=readStorage("doa.history",[]);if(!Array.isArray(saved))saved=[];
+let presets=readStorage("doa.presets",[]);if(!Array.isArray(presets))presets=[];
 
 const currency=v=>v===null||!Number.isFinite(v)?"—":v.toLocaleString("en-US",{style:"currency",currency:"USD"});
 const one=v=>Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
@@ -387,7 +404,7 @@ function render(){
   ].join("");
   setSticky(r.decision,r.decision,currency(r.netHour)+"/hr net",currency(r.grossMile)+"/mi gross");
  }
- renderCompare();renderHistory();
+ renderCompare();renderHistory();renderPresets();
  writeStorage("doa.current",offer);writeStorage("doa.settings",settings);
 }
 function renderCompare(){
@@ -418,6 +435,73 @@ function renderHistory(){
  });
 }
 
+// ---- route presets (saved by you, based on your own driving)
+const PK={return:{miles:"returnMiles",mins:"returnMins",box:"presetsReturn",save:"presetSaveReturn"},nearby:{miles:"nearbyMiles",mins:"nearbyMins",box:"presetsNearby",save:"presetSaveNearby"}};
+let savingKind=null,savingName="";
+const validNum=v=>v!==""&&v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>=0;
+const savePresets=()=>writeStorage("doa.presets",presets);
+function commitPreset(kind){
+ const K=PK[kind],name=savingName.trim();if(!name)return;
+ const miles=Number(offer[K.miles]),mins=Number(offer[K.mins]);
+ const same=presets.find(p=>p.kind===kind&&p.name.toLowerCase()===name.toLowerCase());
+ if(same){same.name=name;same.miles=miles;same.mins=mins;same.used=Date.now()}else{
+  presets.push({kind,name,miles,mins,used:Date.now()});
+  const mine=presets.filter(p=>p.kind===kind).sort((a,b)=>(a.used||0)-(b.used||0));
+  while(mine.length>12){const drop=mine.shift();presets=presets.filter(p=>p!==drop)}
+ }
+ savingKind=null;savingName="";savePresets();renderPresets();
+}
+function renderPresets(){
+ Object.keys(PK).forEach(kind=>{
+  const K=PK[kind],box=$(K.box),save=$(K.save);
+  box.replaceChildren();save.replaceChildren();
+  const list=presets.filter(p=>p.kind===kind).sort((a,b)=>(b.used||0)-(a.used||0));
+  box.hidden=list.length===0;
+  const haveNums=validNum(offer[K.miles])&&validNum(offer[K.mins]);
+  const isMatch=pr=>haveNums&&Number(offer[K.miles])===pr.miles&&Number(offer[K.mins])===pr.mins;
+  list.forEach(pr=>{
+   const wrap=document.createElement("span");wrap.className="preset-wrap"+(isMatch(pr)?" active":"");
+   const use=document.createElement("button");use.type="button";use.className="preset-main";
+   use.textContent=pr.name+" · "+one(pr.miles)+" mi · "+one(pr.mins)+" min";
+   use.onclick=()=>{pr.used=Date.now();savePresets();offer[K.miles]=String(pr.miles);offer[K.mins]=String(pr.mins);applyForms()};
+   const del=document.createElement("button");del.type="button";del.className="preset-x";del.textContent="×";del.setAttribute("aria-label","Delete preset "+pr.name);
+   del.onclick=async()=>{if(await askConfirm('Delete preset "'+pr.name+'"?',"Delete")){presets=presets.filter(z=>z!==pr);savePresets();renderPresets()}};
+   wrap.append(use,del);box.append(wrap);
+  });
+  if(savingKind===kind){
+   const form=document.createElement("div");form.className="preset-form";
+   const inp=document.createElement("input");inp.type="text";inp.maxLength=24;inp.placeholder="Name, e.g. Edgerton";inp.value=savingName;inp.setAttribute("aria-label","Preset name");
+   inp.oninput=()=>{savingName=inp.value};inp.onkeydown=e=>{if(e.key==="Enter")commitPreset(kind)};
+   const ok=document.createElement("button");ok.type="button";ok.className="linkbtn";ok.textContent="Save";ok.onclick=()=>commitPreset(kind);
+   const no=document.createElement("button");no.type="button";no.className="quiet";no.textContent="Cancel";no.onclick=()=>{savingKind=null;savingName="";renderPresets()};
+   form.append(inp,ok,no);save.append(form);
+  }else if(haveNums&&!list.some(isMatch)){
+   const b=document.createElement("button");b.type="button";b.className="linkbtn";b.textContent="+ Save as preset";
+   b.onclick=()=>{savingKind=kind;savingName="";renderPresets();const i=save.querySelector("input");if(i)i.focus()};
+   save.append(b);
+  }
+ });
+}
+
+// ---- in-app confirmation (browser pop-ups can be blocked on phones)
+function askConfirm(message,okLabel="OK"){
+ return new Promise(resolve=>{
+  const prev=document.activeElement;
+  const ov=document.createElement("div");ov.className="modal-backdrop";
+  const card=document.createElement("div");card.className="modal";card.setAttribute("role","alertdialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",message);
+  const p=document.createElement("p");p.textContent=message;
+  const row=document.createElement("div");row.className="modal-actions";
+  const no=document.createElement("button");no.type="button";no.className="quiet";no.textContent="Cancel";
+  const ok=document.createElement("button");ok.type="button";ok.className="dangerbtn";ok.textContent=okLabel;
+  const done=v=>{document.removeEventListener("keydown",onKey);ov.remove();if(prev&&prev.focus&&document.contains(prev))prev.focus();resolve(v)};
+  const onKey=e=>{if(e.key==="Escape")done(false)};
+  no.onclick=()=>done(false);ok.onclick=()=>done(true);
+  ov.onclick=e=>{if(e.target===ov)done(false)};
+  document.addEventListener("keydown",onKey);
+  row.append(no,ok);card.append(p,row);ov.append(card);document.body.append(ov);no.focus();
+ });
+}
+
 // ---- events
 offerKeys.forEach(k=>$(k).addEventListener("input",e=>{offer[k]=e.target.value;render()}));
 settingKeys.forEach(k=>$(settingId(k)).addEventListener("input",e=>{settings[k]=e.target.value;render()}));
@@ -428,7 +512,7 @@ $("compare").onchange=e=>{offer.compare=e.target.checked;render()};
 $("settingsJump").onclick=()=>{const s=$("settings");s.open=true;s.scrollIntoView({behavior:"smooth"})};
 $("clearOffer").onclick=()=>{const keep=pick(offer,ROUTE_KEYS);offer={...OFFER_DEFAULTS,...keep};$("saveStatus").textContent="";applyForms()};
 $("clearRoute").onclick=()=>{ROUTE_NUMS.forEach(k=>offer[k]=OFFER_DEFAULTS[k]);applyForms()};
-$("resetSettings").onclick=()=>{if(confirm("Reset vehicle costs and targets to the starting values?")){settings={...DEFAULTS};applyForms()}};
+$("resetSettings").onclick=async()=>{if(await askConfirm("Reset vehicle costs and targets to the starting values?","Reset")){settings={...DEFAULTS};applyForms()}};
 function loadExample(base){
  const hasRoute=![offer.returnMiles,offer.returnMins].some(v=>v===""||v===null||v===undefined);
  const keep=hasRoute?{returnMiles:offer.returnMiles,returnMins:offer.returnMins,returnWait:offer.returnWait}:{};
@@ -437,7 +521,7 @@ function loadExample(base){
 $("example1").onclick=()=>loadExample({payout:33.33,miles:37,mins:69,stops:4,returnMiles:25,returnMins:30,compare:true,nearbyMiles:0,nearbyMins:0,strategy:"return"});
 $("example2").onclick=()=>loadExample({payout:20,miles:7.4,mins:39,stops:5,returnMiles:4,returnMins:7,strategy:"return"});
 $("saveOffer").onclick=()=>{const r=calculate(offer,settings);if(!r.valid)return;saved.unshift({offer:{...offer},settings:{...settings},result:r,savedAt:Date.now()});saved=saved.slice(0,50);$("saveStatus").textContent=writeStorage("doa.history",saved)?"Saved.":"Saved for this session only (device storage unavailable).";renderHistory()};
-$("clearHistory").onclick=()=>{if(saved.length&&confirm("Clear all saved offers on this device?")){saved=[];writeStorage("doa.history",saved);renderHistory()}};
+$("clearHistory").onclick=async()=>{if(saved.length&&await askConfirm("Clear all saved offers on this device?","Clear all")){saved=[];writeStorage("doa.history",saved);renderHistory()}};
 
 // ---- theme
 const ICONS={auto:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',dark:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
