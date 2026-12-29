@@ -38,7 +38,8 @@
 <div class="layout">
 <div class="input-column">
 <section class="panel offer-panel"><div class="section-head"><h2>Offer details</h2><button class="quiet" id="clearOffer" type="button">Clear offer</button></div><p class="hint">Enter the figures displayed in Spark. Add only time or mileage that Spark does not already include.</p>
-<div class="fields"><label>Payout ($)<input id="payout" type="number" inputmode="decimal" min="0" step="0.01" placeholder="20.00"></label><label>Offer miles<input id="miles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="7.4"></label><label>Offer minutes<input id="mins" type="number" inputmode="numeric" min="1" step="1" placeholder="39"></label><label>Stops<input id="stops" type="number" inputmode="numeric" min="1" step="1" placeholder="5"></label></div>
+<div class="fields"><label>Payout ($)<input id="payout" type="number" inputmode="decimal" min="0" step="0.01" placeholder="20.00"></label><label>Offer miles<input id="miles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="7.4"></label><label>Offer minutes<input id="mins" type="number" inputmode="numeric" min="1" step="1" placeholder="39"></label><label>Stops (as shown in Spark)<input id="stops" type="number" inputmode="numeric" min="1" step="1" placeholder="5"></label></div>
+<label class="check"><input id="storeInStops" type="checkbox"> Spark's stop count includes the store</label>
 <details><summary>Tips, incentive and extra trip time</summary><div class="fields"><label>Tip included in payout ($)<input id="tip" type="number" inputmode="decimal" min="0" step="0.01"></label><label>Expected tip retained (%)<input id="tipRetention" type="number" min="0" max="100" step="1"></label><label>Additional earned incentive ($)<input id="incentive" type="number" min="0" step="0.01"></label><label>Extra pickup miles<input id="extraMiles" type="number" min="0" step="0.1"></label><label>Extra drive to pickup (min)<input id="extraMins" type="number" min="0" step="1"></label><label>Extra pickup wait (min)<input id="pickupWait" type="number" min="0" step="1"></label><label>Extra shopping / delivery (min)<input id="extraWork" type="number" min="0" step="1"></label><label>Tolls / parking / other trip cost ($)<input id="tolls" type="number" min="0" step="0.01"></label></div><p class="hint">Tip retention discounts only the tip already included in the offer. Count incentives only if this job adds to earnings.</p></details></section>
 <section class="panel route-panel"><div class="section-head"><h2>After the last stop</h2><button class="quiet" id="clearRoute" type="button">Clear route</button></div><p class="hint">Include the unpaid travel needed to reach your next pickup area. Do not assume a new offer is guaranteed. These numbers are kept when you clear an offer, so reuse them for offers from the same store.</p>
 <div class="segmented" role="group" aria-label="Trip strategy"><button type="button" data-strategy="return">Return to store</button><button type="button" data-strategy="nearby">Nearby store</button><button type="button" data-strategy="end">No more travel</button></div>
@@ -64,7 +65,7 @@
 </main>
 <script>(function(root) {
   "use strict";
-  const DEFAULTS = {mpg:25, fuelPrice:3.00, maintenance:0.10, depreciation:0.15, otherMile:0.00, useFlat:0, flatRate:0.76, reserve:20, grossHour:25, grossMile:1.25, netHour:18, netMile:0.75, tolerance:10};
+  const DEFAULTS = {mpg:25, fuelPrice:3.00, maintenance:0.10, depreciation:0.15, otherMile:0.00, storeInStops:1, useFlat:0, flatRate:0.76, reserve:20, grossHour:25, grossMile:1.25, netHour:18, netMile:0.75, tolerance:10};
   const OFFER_DEFAULTS = {payout:"", miles:"", mins:"", stops:"", tip:0, tipRetention:100, incentive:0, extraMiles:0, extraMins:0, pickupWait:0, extraWork:0, tolls:0, strategy:"return", returnMiles:"", returnMins:"", returnWait:0, nearbyMiles:"", nearbyMins:"", nearbyWait:0, compare:false};
   const isNum = x => x !== "" && x !== null && x !== undefined && Number.isFinite(Number(x)) && Number(x)>=0;
   function calculate(o, settings, strategy=o.strategy) {
@@ -83,11 +84,12 @@
     if(Number(s.reserve)>100) invalid.push("reserve");
     if(Number(s.tolerance)>100) invalid.push("tolerance");
     if(Number(o.tipRetention)>100) invalid.push("tipRetention");
-    if(isNum(o.stops)&&(!Number.isInteger(Number(o.stops))||Number(o.stops)<1)) invalid.push("stops");
+    if(isNum(o.stops)&&(!Number.isInteger(Number(o.stops))||Number(o.stops)<(Number(s.storeInStops)===1?2:1))) invalid.push("stops");
     if(isNum(o.mins)&&Number(o.mins)<=0) invalid.push("mins");
     if(isNum(o.tip)&&isNum(o.payout)&&Number(o.tip)>Number(o.payout)) invalid.push("tip");
     if(missing.length||invalid.length) return {valid:false,missing,invalid};
     const n=k=>Number(o[k]||0), p=k=>Number(s[k]);
+    const deliveries=n("stops")-(Number(s.storeInStops)===1?1:0);
     const miles=n("miles")+n("extraMiles")+(route?n(route+"Miles"):0);
     const min=n("mins")+n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0);
     const hours=min/60, offer=n("payout"), tip=n("tip");
@@ -112,7 +114,7 @@
     const neededExact=Math.max(0,needGross+tipLoss-n("incentive"));
     const minimumPayout=Math.max(tip,Math.ceil((neededExact-1e-8)*100)/100);
     const decision=net<0||severe.length?"DECLINE":misses.length?"CONSIDER":"ACCEPT";
-    return {valid:true,strategy,decision,useFlat:flat,flatCost,miles,min,hours,offer,gross,tipLoss,bonus:n("incentive"),fuel,maintenance,depreciation,other,direct,cost,net,reserve,takeHome,grossHour,grossMile,netHour,netMile,takeHomeHour:takeHome/hours,takeHomeMile:miles>0?takeHome/miles:null,grossStop:gross/n("stops"),netStop:net/n("stops"),costMile:miles>0?cost/miles:null,minimumPayout,breakEvenPayout:Math.max(tip,Math.ceil((cost+tipLoss-n("incentive")-1e-8)*100)/100,0),payoutGap:Math.max(0,minimumPayout-offer),targetTests,misses,routeMiles:route?n(route+"Miles"):0,routeMins:route?n(route+"Mins"):0,unpaidMiles:n("extraMiles")+(route?n(route+"Miles"):0),extraTime:n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0)};
+    return {valid:true,strategy,decision,useFlat:flat,flatCost,miles,min,hours,offer,gross,tipLoss,bonus:n("incentive"),fuel,maintenance,depreciation,other,direct,cost,net,reserve,takeHome,grossHour,grossMile,netHour,netMile,takeHomeHour:takeHome/hours,takeHomeMile:miles>0?takeHome/miles:null,deliveries,grossStop:gross/deliveries,netStop:net/deliveries,costMile:miles>0?cost/miles:null,minimumPayout,breakEvenPayout:Math.max(tip,Math.ceil((cost+tipLoss-n("incentive")-1e-8)*100)/100,0),payoutGap:Math.max(0,minimumPayout-offer),targetTests,misses,routeMiles:route?n(route+"Miles"):0,routeMins:route?n(route+"Mins"):0,unpaidMiles:n("extraMiles")+(route?n(route+"Miles"):0),extraTime:n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0)};
   }
   const api={DEFAULTS,OFFER_DEFAULTS,calculate};
   if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.OfferEngine=api;
@@ -126,7 +128,7 @@ let offer={...OFFER_DEFAULTS,...readStorage("doa.current",{})}, settings={...DEF
 if(!Array.isArray(history))history=[];
 const settingId=k=>["grossHour","grossMile","netHour","netMile"].includes(k)?k+"Target":k;
 const offerKeys=Object.keys(OFFER_DEFAULTS).filter(k=>k!=="strategy"&&k!=="compare");
-const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat");
+const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat"&&k!=="storeInStops");
 const ROUTE_KEYS=["strategy","compare","returnMiles","returnMins","returnWait","nearbyMiles","nearbyMins","nearbyWait"];
 const ROUTE_NUMS=ROUTE_KEYS.filter(k=>k!=="strategy"&&k!=="compare");
 const currency=v=>v===null||!Number.isFinite(v)?"—":v.toLocaleString("en-US",{style:"currency",currency:"USD"});
@@ -139,13 +141,13 @@ function showStrategy(){document.querySelectorAll("[data-strategy]").forEach(el=
 const resultCell=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
 const row=(label,val,sub="",style="")=>'<div class="data-row"><div>'+label+(sub?'<small>'+sub+'</small>':'')+'</div><div class="val '+style+'">'+val+'</div></div>';
 function render() {
- showStrategy();showCost();
+ showStrategy();showCost();$("storeInStops").checked=Number(settings.storeInStops)===1;
  const r=calculate(offer,settings);
  document.querySelectorAll(".invalid").forEach(x=>x.classList.remove("invalid"));
  const summary=$("summary");
  if(!r.valid){
    summary.dataset.state="";$("decision").textContent=r.invalid.length?"Check input":"Enter an offer";
-   $("decisionReason").textContent=r.invalid.length?"Check highlighted values. Amounts must be nonnegative, MPG and time positive, stops a positive whole number, percentages up to 100 and tip no more than payout.":"Enter pay, time, miles and travel details.";
+   $("decisionReason").textContent=r.invalid.length?"Check highlighted values. Amounts must be nonnegative, MPG and time positive, stops a whole number (at least 2 when Spark counts the store), percentages up to 100 and tip no more than payout.":"Enter pay, time, miles and travel details.";
    $("statusIcon").textContent="—";["grossHour","grossMile","netHour","netMile"].forEach(k=>$(k).textContent="—");
    $("results").hidden=true;$("incomplete").hidden=false;
    r.invalid.forEach(k=>{const el=$(settingId(k))||$(k);if(el)el.classList.add("invalid")});
@@ -153,11 +155,11 @@ function render() {
    summary.dataset.state=r.decision;$("decision").textContent=r.decision;$("statusIcon").textContent={ACCEPT:"✓",CONSIDER:"!",DECLINE:"×"}[r.decision];
    $("decisionReason").textContent=r.net<0?"Estimated loss after vehicle and trip expenses.":r.misses.length? "Below target: "+r.misses.map(x=>x.label.toLowerCase()).join(", ")+".":"All enabled profitability targets met.";
    ["grossHour","grossMile","netHour","netMile"].forEach(k=>$(k).textContent=currency(r[k]));$("results").hidden=false;$("incomplete").hidden=true;
-   $("keyResults").innerHTML=[["Total distance",one(r.miles)+" mi"],["Full-cycle time",time(r.min)],["Adjusted payout",currency(r.gross)],["Net profit (pre-tax)",currency(r.net)],["After tax reserve",currency(r.takeHome)],["After reserve / hour",currency(r.takeHomeHour)],["After reserve / mile",currency(r.takeHomeMile)],["Net profit / stop",currency(r.netStop)]].map(a=>resultCell(...a)).join("");
+   $("keyResults").innerHTML=[["Total distance",one(r.miles)+" mi"],["Full-cycle time",time(r.min)],["Adjusted payout",currency(r.gross)],["Net profit (pre-tax)",currency(r.net)],["After tax reserve",currency(r.takeHome)],["After reserve / hour",currency(r.takeHomeHour)],["After reserve / mile",currency(r.takeHomeMile)],["Net profit / delivery",currency(r.netStop)]].map(a=>resultCell(...a)).join("");
    $("minimumPayout").textContent=currency(r.minimumPayout);$("breakEven").textContent=currency(r.breakEvenPayout);$("payoutGap").textContent=r.payoutGap>0?currency(r.payoutGap)+" more needed":"Target payout reached";
    $("targetRows").innerHTML=r.targetTests.length?r.targetTests.map(t=>row(t.label,currency(t.actual), "Target "+currency(t.target),t.actual+1e-8>=t.target?"positive":"negative")).join(""): '<p class="hint">No applicable targets are enabled.</p>';
    $("costRows").innerHTML=[
-      row("Displayed payout",currency(r.offer)),row("Potential tip reduction",r.tipLoss>0?"−"+currency(r.tipLoss):currency(0)),row("Additional incentive",currency(r.bonus)),row("Gross earnings / stop",currency(r.grossStop)),row("Unpaid repositioning / pickup distance",one(r.unpaidMiles)+" mi"),row("Additional time",time(r.extraTime)),...(r.useFlat?[row("Vehicle cost (flat per-mile rate)",currency(r.flatCost),currency(settings.flatRate)+" per mile")]:[row("Fuel",currency(r.fuel)),row("Maintenance & tires",currency(r.maintenance)),row("Depreciation",currency(r.depreciation)),row("Other per-mile vehicle cost",currency(r.other))]),row("Tolls / parking / trip costs",currency(r.direct)),row("Total expenses",currency(r.cost)),row("Total expense / mile",currency(r.costMile)),row("Estimated tax reserve",currency(r.reserve))
+      row("Displayed payout",currency(r.offer)),row("Potential tip reduction",r.tipLoss>0?"−"+currency(r.tipLoss):currency(0)),row("Additional incentive",currency(r.bonus)),row("Gross earnings / delivery",currency(r.grossStop),one(r.deliveries)+(r.deliveries===1?" delivery":" deliveries")),row("Unpaid repositioning / pickup distance",one(r.unpaidMiles)+" mi"),row("Additional time",time(r.extraTime)),...(r.useFlat?[row("Vehicle cost (flat per-mile rate)",currency(r.flatCost),currency(settings.flatRate)+" per mile")]:[row("Fuel",currency(r.fuel)),row("Maintenance & tires",currency(r.maintenance)),row("Depreciation",currency(r.depreciation)),row("Other per-mile vehicle cost",currency(r.other))]),row("Tolls / parking / trip costs",currency(r.direct)),row("Total expenses",currency(r.cost)),row("Total expense / mile",currency(r.costMile)),row("Estimated tax reserve",currency(r.reserve))
    ].join("");
  }
  renderCompare();renderHistory();
@@ -185,6 +187,7 @@ function renderHistory(){
 offerKeys.forEach(k=>$(k).addEventListener("input",e=>{offer[k]=e.target.value;render()}));
 settingKeys.forEach(k=>$(settingId(k)).addEventListener("input",e=>{settings[k]=e.target.value;render()}));
 document.querySelectorAll("[data-strategy]").forEach(btn=>btn.onclick=()=>{offer.strategy=btn.dataset.strategy;render()});
+$("storeInStops").onchange=e=>{settings.storeInStops=e.target.checked?1:0;render()};
 document.querySelectorAll("[data-costmode]").forEach(btn=>btn.onclick=()=>{settings.useFlat=Number(btn.dataset.costmode);render()});
 $("compare").onchange=e=>{offer.compare=e.target.checked;render()};
 $("settingsJump").onclick=()=>$("settings").scrollIntoView({behavior:"smooth"});
