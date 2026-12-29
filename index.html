@@ -54,7 +54,12 @@
 <div class="fields" id="itemFields" style="margin-top:12px"><label>Fuel economy (MPG)<input id="mpg" type="number" min="0.1" step="0.1"></label><label>Fuel price ($/gal)<input id="fuelPrice" type="number" min="0" step="0.01"></label><label>Maintenance &amp; tires ($/mi)<input id="maintenance" type="number" min="0" step="0.01"></label><label>Depreciation ($/mi)<input id="depreciation" type="number" min="0" step="0.01"></label><label>Other vehicle cost ($/mi)<input id="otherMile" type="number" min="0" step="0.01"></label></div>
 <div id="flatFields" style="margin-top:12px"><div class="fields"><label>Vehicle cost per mile ($/mi)<input id="flatRate" type="number" inputmode="decimal" min="0" step="0.005"></label></div><p class="hint">Starts at $0.76, the IRS business standard mileage rate effective July 1, 2026. It is meant to cover fuel, maintenance, depreciation, insurance and similar costs, so do not count them again. The IRS usually changes the rate each January; update it here. Your net targets were set for itemized costs, so review them after switching.</p></div>
 <div class="fields" style="margin-top:12px"><label>Optional tax reserve (%)<input id="reserve" type="number" min="0" max="100" step="1"></label></div><p class="hint">The reserve is a planning estimate of money to set aside from positive profit, not a calculation of taxes owed. Avoid double counting vehicle costs.</p></details>
-<details open><summary>Acceptance thresholds</summary><div class="fields"><label>Gross hourly target ($)<input id="grossHourTarget" type="number" min="0" step="0.01"></label><label>Gross per-mile target ($)<input id="grossMileTarget" type="number" min="0" step="0.01"></label><label>Net hourly target ($)<input id="netHourTarget" type="number" min="0" step="0.01"></label><label>Net per-mile target ($)<input id="netMileTarget" type="number" min="0" step="0.01"></label><label>Consider tolerance (%)<input id="tolerance" type="number" min="0" max="100" step="1"></label></div><p class="hint">Accept if every enabled target is met and profit is nonnegative. Consider if none misses by more than your tolerance. Otherwise decline. Set a target to 0 to disable it. Net targets are before the optional tax reserve.</p></details></section>
+<details open><summary>Acceptance thresholds</summary>
+<h3 style="margin-top:0">Gross per-mile floor</h3>
+<div class="segmented two" role="group" aria-label="Gross per-mile floor method"><button type="button" data-floormode="1">Auto: cost + margin</button><button type="button" data-floormode="0">Fixed amount</button></div>
+<div class="fields" style="margin-top:12px"><label id="marginWrap">Margin above vehicle cost ($/mi)<input id="grossMileMargin" type="number" inputmode="decimal" min="0" step="0.01"></label><label id="fixedWrap">Fixed floor ($/mi)<input id="grossMileTarget" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+<p class="hint" id="floorHint"></p>
+<h3>Other targets</h3><div class="fields"><label>Gross hourly target ($)<input id="grossHourTarget" type="number" min="0" step="0.01"></label><label>Net hourly target ($)<input id="netHourTarget" type="number" min="0" step="0.01"></label><label>Net per-mile target ($)<input id="netMileTarget" type="number" min="0" step="0.01"></label><label>Consider tolerance (%)<input id="tolerance" type="number" min="0" max="100" step="1"></label></div><p class="hint">The gross per-mile floor in Auto mode is your vehicle cost per mile plus the margin, so it follows your fuel price, MPG, other costs and cost method. Accept if every enabled target is met and profit is nonnegative. Consider if none misses by more than your tolerance. Otherwise decline. Set a target to 0 to disable it. Net targets are before the optional tax reserve.</p></details></section>
 <div class="examples"><button type="button" class="secondary" id="example1">Load $33.33 example</button><button type="button" class="secondary" id="example2">Load $20 example</button></div>
 </div>
 <div class="results-column">
@@ -66,8 +71,15 @@
 </main>
 <script>(function(root) {
   "use strict";
-  const DEFAULTS = {mpg:25, fuelPrice:3.00, maintenance:0.10, depreciation:0.15, otherMile:0.00, storeInStops:1, useFlat:0, flatRate:0.76, reserve:20, grossHour:0, grossMile:1.25, netHour:15, netMile:0, tolerance:10};
+  const DEFAULTS = {mpg:25, fuelPrice:3.00, maintenance:0.10, depreciation:0.15, otherMile:0.00, storeInStops:1, useFlat:0, flatRate:0.76, reserve:20, grossHour:0, grossMileAuto:1, grossMileMargin:0.70, grossMile:1.25, netHour:15, netMile:0, tolerance:10};
   const OFFER_DEFAULTS = {payout:"", miles:"", mins:"", stops:"", tip:0, tipRetention:100, incentive:0, extraMiles:0, extraMins:0, pickupWait:0, extraWork:0, tolls:0, strategy:"return", returnMiles:"", returnMins:"", returnWait:0, nearbyMiles:"", nearbyMins:"", nearbyWait:0, compare:false};
+  function vehicleCostPerMile(settings){
+    const s={...DEFAULTS,...settings}, flat=Number(s.useFlat)===1;
+    const keys=flat?["flatRate"]:["mpg","fuelPrice","maintenance","depreciation","otherMile"];
+    if(!keys.every(k=>isNum(s[k]))) return null;
+    if(!flat&&Number(s.mpg)<=0) return null;
+    return flat?Number(s.flatRate):Number(s.fuelPrice)/Number(s.mpg)+Number(s.maintenance)+Number(s.depreciation)+Number(s.otherMile);
+  }
   const isNum = x => x !== "" && x !== null && x !== undefined && Number.isFinite(Number(x)) && Number(x)>=0;
   function calculate(o, settings, strategy=o.strategy) {
     const s={...DEFAULTS,...settings};
@@ -80,7 +92,8 @@
     for(const key of optional) if(o[key]!==""&&o[key]!==undefined&&!isNum(o[key])) invalid.push(key);
     const flat=Number(s.useFlat)===1;
     const itemKeys=["mpg","fuelPrice","maintenance","depreciation","otherMile"];
-    for(const key of Object.keys(DEFAULTS)){ if(flat?itemKeys.includes(key):key==="flatRate") continue; if(!isNum(s[key])) invalid.push(key); }
+    const auto=Number(s.grossMileAuto)===1;
+    for(const key of Object.keys(DEFAULTS)){ if(flat?itemKeys.includes(key):key==="flatRate") continue; if(auto?key==="grossMile":key==="grossMileMargin") continue; if(!isNum(s[key])) invalid.push(key); }
     if(!flat&&Number(s.mpg)<=0) invalid.push("mpg");
     if(Number(s.reserve)>100) invalid.push("reserve");
     if(Number(s.tolerance)>100) invalid.push("tolerance");
@@ -90,6 +103,7 @@
     if(isNum(o.tip)&&isNum(o.payout)&&Number(o.tip)>Number(o.payout)) invalid.push("tip");
     if(missing.length||invalid.length) return {valid:false,missing,invalid};
     const n=k=>Number(o[k]||0), p=k=>Number(s[k]);
+    const vcm=vehicleCostPerMile(s), gm=auto?Math.round((vcm+p("grossMileMargin"))*100)/100:p("grossMile");
     const deliveries=n("stops")-(Number(s.storeInStops)===1?1:0);
     const miles=n("miles")+n("extraMiles")+(route?n(route+"Miles"):0);
     const min=n("mins")+n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0);
@@ -105,19 +119,19 @@
     const grossHour=gross/hours, netHour=net/hours, grossMile=miles>0?gross/miles:null, netMile=miles>0?net/miles:null;
     const targetTests=[
       {key:"grossHour",label:"Gross hourly",actual:grossHour,target:p("grossHour")},
-      {key:"grossMile",label:"Gross per mile",actual:grossMile,target:p("grossMile")},
+      {key:"grossMile",label:"Gross per mile",actual:grossMile,target:gm},
       {key:"netHour",label:"Net hourly",actual:netHour,target:p("netHour")},
       {key:"netMile",label:"Net per mile",actual:netMile,target:p("netMile")}
     ].filter(x=>x.target>0&&x.actual!==null);
     const misses=targetTests.filter(x=>x.actual+1e-8<x.target);
     const severe=misses.filter(x=>x.actual+1e-8<x.target*(1-p("tolerance")/100));
-    const needGross=Math.max(cost,p("grossHour")*hours,p("grossMile")*miles,cost+p("netHour")*hours,cost+p("netMile")*miles);
+    const needGross=Math.max(cost,p("grossHour")*hours,gm*miles,cost+p("netHour")*hours,cost+p("netMile")*miles);
     const neededExact=Math.max(0,needGross+tipLoss-n("incentive"));
     const minimumPayout=Math.max(tip,Math.ceil((neededExact-1e-8)*100)/100);
     const decision=net<0||severe.length?"DECLINE":misses.length?"CONSIDER":"ACCEPT";
-    return {valid:true,strategy,decision,useFlat:flat,flatCost,miles,min,hours,offer,gross,tipLoss,bonus:n("incentive"),fuel,maintenance,depreciation,other,direct,cost,net,reserve,takeHome,grossHour,grossMile,netHour,netMile,takeHomeHour:takeHome/hours,takeHomeMile:miles>0?takeHome/miles:null,deliveries,grossStop:gross/deliveries,netStop:net/deliveries,costMile:miles>0?cost/miles:null,minimumPayout,breakEvenPayout:Math.max(tip,Math.ceil((cost+tipLoss-n("incentive")-1e-8)*100)/100,0),payoutGap:Math.max(0,minimumPayout-offer),targetTests,misses,routeMiles:route?n(route+"Miles"):0,routeMins:route?n(route+"Mins"):0,unpaidMiles:n("extraMiles")+(route?n(route+"Miles"):0),extraTime:n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0)};
+    return {valid:true,strategy,decision,grossMileTarget:gm,vehicleCostMile:vcm,useFlat:flat,flatCost,miles,min,hours,offer,gross,tipLoss,bonus:n("incentive"),fuel,maintenance,depreciation,other,direct,cost,net,reserve,takeHome,grossHour,grossMile,netHour,netMile,takeHomeHour:takeHome/hours,takeHomeMile:miles>0?takeHome/miles:null,deliveries,grossStop:gross/deliveries,netStop:net/deliveries,costMile:miles>0?cost/miles:null,minimumPayout,breakEvenPayout:Math.max(tip,Math.ceil((cost+tipLoss-n("incentive")-1e-8)*100)/100,0),payoutGap:Math.max(0,minimumPayout-offer),targetTests,misses,routeMiles:route?n(route+"Miles"):0,routeMins:route?n(route+"Mins"):0,unpaidMiles:n("extraMiles")+(route?n(route+"Miles"):0),extraTime:n("extraMins")+n("pickupWait")+n("extraWork")+(route?n(route+"Mins")+n(route+"Wait"):0)};
   }
-  const api={DEFAULTS,OFFER_DEFAULTS,calculate};
+  const api={DEFAULTS,OFFER_DEFAULTS,calculate,vehicleCostPerMile};
   if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.OfferEngine=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script><script>"use strict";
@@ -129,7 +143,7 @@ let offer={...OFFER_DEFAULTS,...readStorage("doa.current",{})}, settings={...DEF
 if(!Array.isArray(history))history=[];
 const settingId=k=>["grossHour","grossMile","netHour","netMile"].includes(k)?k+"Target":k;
 const offerKeys=Object.keys(OFFER_DEFAULTS).filter(k=>k!=="strategy"&&k!=="compare");
-const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat"&&k!=="storeInStops");
+const settingKeys=Object.keys(DEFAULTS).filter(k=>k!=="useFlat"&&k!=="storeInStops"&&k!=="grossMileAuto");
 const ROUTE_KEYS=["strategy","compare","returnMiles","returnMins","returnWait","nearbyMiles","nearbyMins","nearbyWait"];
 const ROUTE_NUMS=ROUTE_KEYS.filter(k=>k!=="strategy"&&k!=="compare");
 const currency=v=>v===null||!Number.isFinite(v)?"—":v.toLocaleString("en-US",{style:"currency",currency:"USD"});
@@ -138,12 +152,18 @@ const time=v=>{const t=Math.round(v*100)/100;return t<60?one(t)+" min":Math.floo
 let lastAnnounce="";const announce=t=>{if(t!==lastAnnounce){lastAnnounce=t;$("srStatus").textContent=t}};
 const strategyNames={return:"Return to store",nearby:"Nearby store",end:"No more travel"};
 function applyForms(){offerKeys.forEach(k=>$(k).value=offer[k]);settingKeys.forEach(k=>$(settingId(k)).value=settings[k]);$("compare").checked=!!offer.compare;render();}
+function showFloor(){const auto=Number(settings.grossMileAuto)===1;document.querySelectorAll("[data-floormode]").forEach(el=>{const a=(el.dataset.floormode==="1")===auto;el.classList.toggle("active",a);el.setAttribute("aria-pressed",String(a))});$("marginWrap").hidden=!auto;$("fixedWrap").hidden=auto;
+ const c=OfferEngine.vehicleCostPerMile(settings),m=Number(settings.grossMileMargin),f=Number(settings.grossMile);let t="";
+ if(c===null)t="Enter your vehicle costs to see the floor.";
+ else if(auto)t=Number.isFinite(m)&&m>=0?"Floor now: "+currency(Math.round((c+m)*100)/100)+" per mile = vehicle cost "+currency(c)+" + margin "+currency(m)+". It updates when your costs change.":"Enter a margin.";
+ else t=Number.isFinite(f)?"Fixed floor "+currency(f)+" per mile. Your vehicle cost is "+currency(c)+" per mile, leaving "+currency(f-c)+" per mile before other costs. A fixed floor does not follow cost changes.":"Enter a fixed floor.";
+ $("floorHint").textContent=t}
 function showCost(){const flat=Number(settings.useFlat)===1;document.querySelectorAll("[data-costmode]").forEach(el=>{const a=(el.dataset.costmode==="1")===flat;el.classList.toggle("active",a);el.setAttribute("aria-pressed",String(a))});$("itemFields").hidden=flat;$("flatFields").hidden=!flat;}
 function showStrategy(){document.querySelectorAll("[data-strategy]").forEach(el=>{let active=el.dataset.strategy===offer.strategy;el.classList.toggle("active",active);el.setAttribute("aria-pressed",String(active))});$("returnFields").hidden=offer.strategy!=="return"&&!offer.compare;$("nearbyFields").hidden=offer.strategy!=="nearby"&&!offer.compare;$("endHint").hidden=offer.strategy!=="end";$("selectedStrategy").textContent=strategyNames[offer.strategy];$("comparison").hidden=!offer.compare;}
 const resultCell=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
 const row=(label,val,sub="",style="")=>'<div class="data-row"><div>'+label+(sub?'<small>'+sub+'</small>':'')+'</div><div class="val '+style+'">'+val+'</div></div>';
 function render() {
- showStrategy();showCost();$("storeInStops").checked=Number(settings.storeInStops)===1;
+ showStrategy();showCost();showFloor();$("storeInStops").checked=Number(settings.storeInStops)===1;
  const r=calculate(offer,settings);
  document.querySelectorAll(".invalid").forEach(x=>x.classList.remove("invalid"));
  const summary=$("summary");
@@ -190,6 +210,7 @@ offerKeys.forEach(k=>$(k).addEventListener("input",e=>{offer[k]=e.target.value;r
 settingKeys.forEach(k=>$(settingId(k)).addEventListener("input",e=>{settings[k]=e.target.value;render()}));
 document.querySelectorAll("[data-strategy]").forEach(btn=>btn.onclick=()=>{offer.strategy=btn.dataset.strategy;render()});
 $("storeInStops").onchange=e=>{settings.storeInStops=e.target.checked?1:0;render()};
+document.querySelectorAll("[data-floormode]").forEach(btn=>btn.onclick=()=>{const toAuto=btn.dataset.floormode==="1";if(!toAuto&&Number(settings.grossMileAuto)===1){const c=OfferEngine.vehicleCostPerMile(settings),m=Number(settings.grossMileMargin);if(c!==null&&Number.isFinite(m))settings.grossMile=Math.round((c+m)*100)/100}settings.grossMileAuto=toAuto?1:0;applyForms()});
 document.querySelectorAll("[data-costmode]").forEach(btn=>btn.onclick=()=>{settings.useFlat=Number(btn.dataset.costmode);render()});
 $("compare").onchange=e=>{offer.compare=e.target.checked;render()};
 $("settingsJump").onclick=()=>$("settings").scrollIntoView({behavior:"smooth"});
